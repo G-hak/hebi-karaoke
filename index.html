@@ -1,1 +1,1302 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 오류 153 방지를 위한 최상단 Referrer 정책 메타 태그 -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hebi 콘서트 떼창·콜 노래방 연습기 | 내일의 밤하늘 초계반 + Henceforth</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #090d16;
+      --bg-panel: rgba(17, 24, 39, 0.86);
+      --border-slate: #1f2937;
+    }
 
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-night);
+      color: #f8fafc;
+      font-family: "Pretendard", "Noto Sans KR", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .night-sky-bg {
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 16%, rgba(251, 113, 133, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 88%, rgba(251, 191, 36, 0.06), transparent 40%);
+    }
+
+    .glass-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-slate);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* 노래방 발음 스윕/와이프 하이라이트 */
+    .karaoke-text-wrap {
+      position: relative;
+      display: inline-block;
+      line-height: 1.38;
+      word-break: keep-all;
+    }
+
+    .karaoke-text-base {
+      color: rgba(248, 250, 252, 0.3);
+    }
+
+    .karaoke-text-fill {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      overflow: hidden;
+      white-space: normal;
+      clip-path: inset(0 calc(100% - var(--wipe, 0%)) 0 0);
+      pointer-events: none;
+      text-shadow: 0 0 18px var(--wipe-glow, rgba(56, 189, 248, 0.55));
+    }
+
+    .karaoke-wipe-chant {
+      --wipe-glow: rgba(251, 113, 133, 0.65);
+      background: linear-gradient(90deg, #fda4af, #fb7185, #f43f5e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .karaoke-wipe-call {
+      --wipe-glow: rgba(251, 191, 36, 0.65);
+      background: linear-gradient(90deg, #fde047, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .karaoke-wipe-shout,
+    .karaoke-wipe-change {
+      --wipe-glow: rgba(192, 132, 252, 0.65);
+      background: linear-gradient(90deg, #d8b4fe, #c084fc, #34d399);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .karaoke-wipe-chorus,
+    .karaoke-wipe-highlight {
+      --wipe-glow: rgba(56, 189, 248, 0.6);
+      background: linear-gradient(90deg, #bae6fd, #38bdf8, #0ea5e9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .karaoke-wipe-default {
+      --wipe-glow: rgba(52, 211, 153, 0.5);
+      background: linear-gradient(90deg, #6ee7b7, #38bdf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    @keyframes heyPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+      50% { transform: scale(1.06); box-shadow: 0 0 22px 4px rgba(245, 158, 11, 0.35); }
+    }
+    .hey-pulse { animation: heyPulse 0.65s ease-in-out infinite; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"] { accent-color: #38bdf8; }
+
+    .timeline-scroll::-webkit-scrollbar { width: 6px; }
+    .timeline-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    .timeline-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+
+    /* 16:9 반응형 플레이어 컨테이너 */
+    .video-aspect {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #020617;
+    }
+    .video-aspect > #ytPlayerHost,
+    .video-aspect > #directIframeHost,
+    .video-aspect > #timerOverlay,
+    .video-aspect > #errorCardOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .video-aspect iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: 0;
+    }
+  </style>
+</head>
+<body class="night-sky-bg min-h-screen text-slate-100">
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#090d16]/92 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-rose-400 text-sm font-black text-slate-950 shadow-lg shadow-sky-500/20">
+          H
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerTitle" class="truncate text-sm font-bold tracking-tight text-white sm:text-base">
+            Hebi 콘서트 떼창·콜 노래방 연습기
+          </h1>
+          <p id="headerSubtitle" class="truncate text-[11px] text-slate-400">
+            내일의 밤하늘 초계반 + Henceforth · YouTube OLqJYMDcIFs (07:26)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <!-- 환경 진단 배지 -->
+        <span id="envDiagBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[10px] font-semibold text-slate-300 sm:text-[11px]">
+          환경 확인 중...
+        </span>
+        <button id="openCustomModalBtn" type="button"
+          class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-sky-300 transition hover:border-sky-400">
+          다른 영상/가사
+        </button>
+        <a id="headerYtLink" href="https://youtu.be/OLqJYMDcIFs" target="_blank" rel="noopener noreferrer"
+          class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-300 transition hover:bg-rose-500/25">
+          YouTube에서 열기 ↗
+        </a>
+      </div>
+    </div>
+    <!-- file:// 또는 origin null 경고 바 -->
+    <div id="envWarningBanner" class="hidden border-t border-amber-500/25 bg-amber-500/10 px-3 py-1.5 text-center text-[11px] text-amber-200 sm:px-5">
+      이 환경에서는 <code>referrerpolicy</code> 태그 추가만으로 오류 153이 완전히 사라지지 않을 수 있습니다. 로컬 서버(<code>http://localhost</code>) 실행 또는 <strong>자체 연습 타이머 모드 + 새 탭 동시 재생</strong>을 권장합니다.
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl space-y-4 px-3 pb-14 pt-3 sm:px-5 sm:pt-5">
+    <!-- 플레이어 & 호환성 바 섹션 -->
+    <section class="glass-panel overflow-hidden rounded-2xl shadow-2xl shadow-black/40">
+      <!-- 3모드 전환 탭 -->
+      <div class="grid grid-cols-3 border-b border-slate-800/90 bg-slate-950/70 text-[11px] font-semibold sm:text-xs">
+        <button data-mode="api" type="button" class="mode-tab flex items-center justify-center gap-1.5 border-b-2 border-sky-400 bg-sky-500/10 px-2 py-2.5 text-sky-300 transition">
+          <span>YouTube 싱크 (API)</span>
+        </button>
+        <button data-mode="iframe" type="button" class="mode-tab flex items-center justify-center gap-1.5 border-b-2 border-transparent px-2 py-2.5 text-slate-400 transition hover:text-slate-200">
+          <span>직접 iframe 임베드</span>
+        </button>
+        <button data-mode="timer" type="button" class="mode-tab flex items-center justify-center gap-1.5 border-b-2 border-transparent px-2 py-2.5 text-slate-400 transition hover:text-slate-200">
+          <span>자체 연습 타이머</span>
+        </button>
+      </div>
+
+      <!-- 임베드 호환성 설정 바 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-900/70 px-3 py-2 text-[11px] sm:px-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- youtube-nocookie.com 토글 -->
+          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1 text-slate-200">
+            <input id="nocookieToggle" type="checkbox" class="h-3.5 w-3.5 rounded accent-sky-400" checked />
+            <span class="font-semibold text-sky-300">youtube-nocookie.com</span>
+            <span id="nocookieStatusLabel" class="text-[10px] text-emerald-400">(추천 ON)</span>
+          </label>
+          <span class="inline-flex items-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 font-mono text-[10px] text-emerald-300">
+            referrerpolicy="strict-origin-when-cross-origin"
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="manualSyncNowBtn" type="button"
+            class="hidden rounded-lg border border-sky-400/50 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 transition hover:bg-sky-500/25">
+            타이머 수동 시작/정지
+          </button>
+          <button id="reloadPlayerBtn" type="button"
+            class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:border-sky-400 hover:text-white">
+            ↻ 플레이어 재로드
+          </button>
+        </div>
+      </div>
+
+      <!-- 16:9 비디오 영역 -->
+      <div class="video-aspect" id="videoContainer">
+        <!-- 모드 1: YT.Player API 호스트 -->
+        <div id="ytPlayerHost">
+          <div id="ytPlayer"></div>
+        </div>
+
+        <!-- 모드 2: 직접 iframe 임베드 호스트 -->
+        <div id="directIframeHost" class="hidden"></div>
+
+        <!-- 모드 3: 자체 연습 타이머 모드 오버레이 -->
+        <div id="timerOverlay" class="hidden flex-col items-center justify-center bg-gradient-to-br from-[#090d16] via-[#0f172a] to-[#090d16] p-4 text-center">
+          <div class="mb-2 inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-[11px] font-semibold text-sky-300">
+            자체 연습 타이머 모드 (오류 없음 · 독립 실행)
+          </div>
+          <p class="mb-3 max-w-md text-xs text-slate-400 sm:text-sm">
+            유튜브 임베드가 차단된 환경에서도 모든 떼창·콜 타이밍을 동일하게 연습할 수 있습니다.
+          </p>
+          <div class="mb-3 font-mono text-4xl font-black tracking-wider text-white sm:text-5xl">
+            <span id="timerBigClock">00:00</span>
+            <span class="text-lg font-medium text-slate-500 sm:text-xl"> / <span id="timerBigTotal">07:26</span></span>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="overlayPlayBtn" type="button"
+              class="rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 px-5 py-2 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/25 transition hover:brightness-110">
+              ▶ 재생
+            </button>
+            <button id="overlayResetBtn" type="button"
+              class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-slate-700">
+              ↺ 처음부터
+            </button>
+          </div>
+        </div>
+
+        <!-- 오류 153 등 발생 시 안내 카드 오버레이 -->
+        <div id="errorCardOverlay" class="hidden flex-col items-center justify-center bg-[#090d16]/95 p-4 text-center backdrop-blur-sm">
+          <div class="w-full max-w-lg space-y-3 rounded-2xl border border-rose-500/40 bg-slate-900/95 p-4 shadow-2xl sm:p-5">
+            <div class="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-300">
+              ⚠️ YouTube 임베드 오류 (<span id="errCodeText">153</span>)
+            </div>
+            <p id="errDescText" class="text-xs leading-relaxed text-slate-300 sm:text-sm">
+              Video player configuration error — 출처 정보(Referer) 또는 임베드 설정이 차단되었습니다.
+            </p>
+            <div class="rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 text-left font-mono text-[11px] text-slate-400">
+              <div>적용 호스트: <span id="errHostInfo" class="text-sky-300">https://www.youtube-nocookie.com</span></div>
+              <div>Referrer 정책: <span class="text-emerald-300">strict-origin-when-cross-origin</span></div>
+              <div>현재 출처: <span id="errOriginInfo" class="text-amber-300">-</span></div>
+            </div>
+            <div class="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+              <button id="errToggleHostBtn" type="button"
+                class="rounded-xl border border-sky-400/50 bg-sky-500/15 px-3 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-500/25">
+                호스트 전환 (nocookie ↔ 일반)
+              </button>
+              <button id="errTryIframeBtn" type="button"
+                class="rounded-xl border border-indigo-400/50 bg-indigo-500/15 px-3 py-2 text-xs font-bold text-indigo-200 transition hover:bg-indigo-500/25">
+                직접 iframe 모드로 시도
+              </button>
+              <button id="errUseTimerBtn" type="button"
+                class="rounded-xl bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-300">
+                자체 연습 타이머 모드 전환
+              </button>
+              <a id="errOpenYtBtn" href="https://youtu.be/OLqJYMDcIFs" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center justify-center rounded-xl border border-rose-500/50 bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-200 transition hover:bg-rose-500/30">
+                YouTube 새 탭에서 열기 ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 통합 컨트롤 & 시크 바 -->
+      <div class="space-y-2.5 border-t border-slate-800/80 bg-slate-950/75 px-3 py-3 sm:px-4">
+        <div class="flex items-center gap-2.5">
+          <span id="currentTimeLabel" class="w-11 shrink-0 font-mono text-xs font-semibold text-sky-300">00:00</span>
+          <input id="seekSlider" type="range" min="0" max="446" step="0.1" value="0" class="h-1.5 flex-1 cursor-pointer rounded-full bg-slate-800" />
+          <span id="totalTimeLabel" class="w-11 shrink-0 text-right font-mono text-xs text-slate-400">07:26</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="playPauseBtn" type="button" class="rounded-lg bg-sky-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-sky-400">▶ 재생</button>
+            <button id="back5Btn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500">-5초</button>
+            <button id="fwd5Btn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500">+5초</button>
+            <button id="resetBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-500">↺ 처음부터</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1">
+              <span class="hidden text-[11px] text-slate-500 sm:inline">배속</span>
+              <button data-speed="0.75" type="button" class="speed-btn rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-300">0.75x</button>
+              <button data-speed="1" type="button" class="speed-btn rounded-md border border-sky-400/70 bg-sky-500/20 px-2 py-1 text-[11px] font-bold text-sky-300">1.0x</button>
+              <button data-speed="1.25" type="button" class="speed-btn rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-300">1.25x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 글로벌 싱크 보정 슬라이더 -->
+        <div class="flex flex-wrap items-center gap-2 border-t border-slate-800/70 pt-2 text-[11px]">
+          <span class="shrink-0 font-semibold text-slate-400">싱크 보정</span>
+          <input id="offsetSlider" type="range" min="-3" max="3" step="0.1" value="0" class="h-1 flex-1 min-w-[120px] cursor-pointer" />
+          <span id="offsetValueLabel" class="w-12 shrink-0 text-right font-mono font-bold text-sky-300">+0.0초</span>
+          <button id="resetOffsetBtn" type="button" class="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] text-slate-300 hover:border-sky-400">초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 퀵 점프 칩 -->
+    <section class="space-y-2">
+      <div id="quickChipsContainer" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+    </section>
+
+    <!-- 핵심 노래방 표시창 -->
+    <section id="karaokeStage" class="glass-panel relative overflow-hidden rounded-2xl p-4 shadow-xl shadow-black/40 sm:p-6">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="stageBadge" class="inline-flex items-center rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-200">준비 중</span>
+          <span id="countdownPill" class="hidden items-center gap-1 rounded-full border border-amber-400/60 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-black text-amber-300">3... 준비!</span>
+          <span id="heyPulseBadge" class="hidden hey-pulse items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-0.5 text-[11px] font-black text-slate-950">HEY! / 헤이!</span>
+        </div>
+
+        <!-- 보기 토글 -->
+        <div class="flex flex-wrap items-center gap-1">
+          <button data-toggle="showJp" type="button" class="display-toggle rounded-md border border-sky-400/60 bg-sky-500/15 px-2 py-1 text-[11px] font-medium text-sky-200">일본어</button>
+          <button data-toggle="showKo" type="button" class="display-toggle rounded-md border border-sky-400/60 bg-sky-500/15 px-2 py-1 text-[11px] font-medium text-sky-200">한글 발음</button>
+          <button data-toggle="showMeaning" type="button" class="display-toggle rounded-md border border-sky-400/60 bg-sky-500/15 px-2 py-1 text-[11px] font-medium text-sky-200">한국어 뜻</button>
+          <button data-toggle="largeFont" type="button" class="display-toggle rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-300">큰 글씨</button>
+        </div>
+      </div>
+
+      <div class="flex min-h-[168px] flex-col items-center justify-center space-y-2 text-center sm:min-h-[192px]">
+        <div id="prevLineEl" class="min-h-[20px] max-w-2xl truncate text-xs text-slate-500 sm:text-sm"></div>
+        <div class="w-full max-w-3xl">
+          <div id="activeKoWrap" class="karaoke-text-wrap text-xl font-black tracking-tight sm:text-3xl">
+            <span id="activeKoBase" class="karaoke-text-base">재생 버튼을 눌러 연습을 시작하세요</span>
+            <span id="activeKoFill" class="karaoke-text-fill karaoke-wipe-default" aria-hidden="true">재생 버튼을 눌러 연습을 시작하세요</span>
+          </div>
+          <div id="activeJpEl" class="mt-1.5 min-h-[22px] text-sm font-medium text-slate-300 sm:text-base"></div>
+          <div id="activeMeaningEl" class="mt-1 min-h-[20px] text-xs text-sky-200/80 sm:text-sm"></div>
+        </div>
+        <div id="nextLineEl" class="min-h-[22px] max-w-2xl text-xs font-medium text-slate-400 sm:text-sm"></div>
+      </div>
+
+      <div class="absolute inset-x-0 bottom-0 h-1.5 bg-slate-800/90">
+        <div id="stageProgressBar" class="h-full w-0 bg-gradient-to-r from-sky-400 to-rose-400 transition-[width] duration-75"></div>
+      </div>
+    </section>
+
+    <!-- 인터랙티브 타임라인 리스트 -->
+    <section class="glass-panel rounded-2xl p-3 sm:p-5">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-bold text-white sm:text-base">전체 타임라인</h2>
+          <span id="timelineCountBadge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">0개</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <input id="searchInput" type="search" placeholder="가사·발음·배지 검색"
+            class="w-36 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none sm:w-44" />
+          <button id="filterKeyBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition">핵심 떼창·콜만</button>
+          <button id="autoScrollBtn" type="button" class="rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 transition">자동 스크롤 ON</button>
+          <button id="editModeBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition">싱크 찍기 편집</button>
+        </div>
+      </div>
+
+      <div id="timelineList" class="timeline-scroll max-h-[500px] space-y-2 overflow-y-auto pr-1"></div>
+    </section>
+
+    <footer class="px-2 pt-1 text-center text-[11px] leading-relaxed text-slate-500">
+      단축키: <span class="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-slate-300">Space</span> 재생/일시정지 ·
+      <span class="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-slate-300">←</span> /
+      <span class="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-slate-300">→</span> 5초 이동 ·
+      모든 설정과 싱크 변경 사항은 브라우저(localStorage)에 자동 저장됩니다.
+    </footer>
+  </main>
+
+  <!-- 토스트 알림 -->
+  <div id="toastBox" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl border border-sky-400/40 bg-slate-900/95 px-4 py-2 text-xs font-semibold text-white shadow-2xl"></div>
+
+  <!-- 다른 영상/가사 불러오기 모달 -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="glass-panel max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-5 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">다른 영상 / 가사 불러오기 및 백업</h3>
+        <button id="closeCustomModalBtn" type="button" class="rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="customVideoInput" class="mb-1 block font-semibold text-slate-300">YouTube URL 또는 11자리 영상 ID</label>
+          <input id="customVideoInput" type="text" placeholder="예: https://youtu.be/OLqJYMDcIFs"
+            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="customTitleInput" class="mb-1 block font-semibold text-slate-300">제목 (선택)</label>
+          <input id="customTitleInput" type="text" placeholder="예: 나만의 콘서트 연습"
+            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 border-y border-slate-800 py-3">
+          <button id="exportJsonBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-medium text-slate-200 hover:border-sky-400">JSON 내보내기</button>
+          <label class="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-medium text-slate-200 hover:border-sky-400">
+            JSON 가져오기
+            <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+          </label>
+          <button id="resetAllDataBtn" type="button" class="ml-auto rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/20">기본 곡/싱크 복원</button>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancelCustomBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 font-semibold text-slate-200 hover:bg-slate-700">취소</button>
+          <button id="applyCustomVideoBtn" type="button" class="rounded-xl bg-sky-500 px-4 py-2 font-bold text-slate-950 hover:bg-sky-400">영상 변경 적용</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*****************************************************************
+     * 1. 기본 데이터 (OLqJYMDcIFs, 07:26 = 446초)
+     *****************************************************************/
+    const DEFAULT_VIDEO_ID = "OLqJYMDcIFs";
+    const DEFAULT_DURATION = 446;
+    const DEFAULT_TITLE = "Hebi 콘서트 떼창·콜 노래방 연습기";
+    const STORAGE_KEY = "hebi_karaoke_trainer_v2";
+
+    const DEFAULT_CHIPS = [
+      { label: "초계반 1절 후렴 (00:36)", time: 36, type: "chorus" },
+      { label: "1절 콜 (01:05)", time: 65, type: "call" },
+      { label: "마지막 후렴 (02:11)", time: 131, type: "chant" },
+      { label: "아웃트로 콜 (02:45)", time: 165, type: "call" },
+      { label: "Henceforth 인트로 콜 (03:16)", time: 196, type: "call" },
+      { label: "1절 후렴 (04:14)", time: 254, type: "chorus" },
+      { label: "브레이크 샤우팅 (05:51)", time: 351, type: "shout" },
+      { label: "가사 변경! (06:22)", time: 382, type: "change" },
+      { label: "최대 반복 떼창 (06:28)", time: 388, type: "chant" },
+      { label: "아웃트로 콜 (06:52)", time: 412, type: "call" }
+    ];
+
+    const DEFAULT_CUES = [
+      // 곡 1: 내일의 밤하늘 초계반
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 0, end: 36, type: "call", badge: "오프닝 콜", jp: "", ko: "환호 · 연호로 시작!", meaning: "곡 시작 전 암전 상태 — 분위기 끌어올리기" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 36, end: 39, type: "chorus", badge: "1절 후렴", jp: "空へ舞う 世界の彼方", ko: "소라에 마우 / 세카이노 카나타", meaning: "하늘로 흩날리는 세계의 저편" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 39, end: 42, type: "chorus", badge: "1절 후렴", jp: "闇を照らす魁星", ko: "야미오 테라스 카이세이", meaning: "어둠을 비추는 괴성" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 42, end: 46, type: "chorus", badge: "1절 후렴", jp: "「君と僕もさ、また明日へ向かっていこう」", ko: "키미토 보쿠모사 / 마타 아스에 무캇테 이코-", meaning: "「너도 나도 말이야, 다시 내일을 향해서 가자」 (明日=아스)" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 46, end: 49, type: "chorus", badge: "1절 후렴", jp: "夢で終わってしまうのならば", ko: "유메데 오왓테 시마우노나라바", meaning: "꿈으로 끝나 버리는 것이라면" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 49, end: 51, type: "chorus", badge: "1절 후렴", jp: "昨日を変えさせて", ko: "키노-오 카에사세테", meaning: "「어제를 바꾸게 해줘」" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 51, end: 54, type: "highlight", badge: "고음 환호", jp: "なんて言わないから", ko: "난테 이와나이카라", meaning: "라고는 말하지 않을 테니까 (크게 환호!)" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 54, end: 65, type: "chorus", badge: "1절 후렴", jp: "また明日も君とこうやって笑わせて", ko: "마타 아시타모 키미토 코-얏테 / 와라와세테", meaning: "다시 내일도 너랑 이렇게 해서 웃게 해줘 (明日=아시타)" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 65, end: 76, type: "call", badge: "핵심 구호(콜)", jp: "HEY! HEY! (간주 콜)", ko: "헤이! 헤이! 헤이! 헤이!", meaning: "헤비가 팔을 위로 들어 유도 — 드럼 비트 맞춰 약 10초 팔 찌르기" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 126, end: 131, type: "cue", badge: "진입 신호", jp: "君は言って", ko: "키미와 잇테", meaning: "너는 말했지 (직후 드럼과 함께 마지막 후렴 시작!)" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 131, end: 134, type: "chant", badge: "핵심 떼창", jp: "また明日の夜に", ko: "마타 아시타노 요루니", meaning: "또 내일 밤에 (날개 등장, 마지막 후렴!)" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 134, end: 136, type: "chant", badge: "핵심 떼창", jp: "逢いに行こうと思うが", ko: "아이니 이코-토 오모우가", meaning: "만나러 가려고 생각하지만" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 136, end: 138, type: "chant", badge: "핵심 떼창", jp: "どうかな 君はいないかな", ko: "도-카나 키미와 이나이카나", meaning: "어떨까, 너는 없으려나" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 138, end: 141, type: "chant", badge: "핵심 떼창", jp: "それでもいつまでも僕ら一つだから", ko: "소레데모 이츠마데모 / 보쿠라 히토츠다카라", meaning: "그래도 언제까지고 우리는 하나니까" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 141, end: 146, type: "chant", badge: "핵심 떼창", jp: "またね Sky Arrow 笑っていよう", ko: "마타네 스카이 아로- / 와랏테 이요-", meaning: "또 보자 Sky Arrow 웃으며 있자" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 146, end: 149, type: "chant", badge: "핵심 떼창", jp: "未来を少しでも君といたいから叫ぼう", ko: "미라이오 스코시데모 / 키미토 이타이카라 사케보-", meaning: "미래를 조금이라도 너와 있고 싶으니 외쳐보자" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 149, end: 165, type: "chant", badge: "최대 떼창", jp: "「今日の日をいつか思い出せ 未来の僕ら」", ko: "쿄-노 히오 이츠카 오모이다세 / 미라이노 보쿠라", meaning: "「오늘의 날을 언젠가 떠올려 줘, 미래의 우리들아」" },
+      { song: "곡 1: 내일의 밤하늘 초계반", start: 165, end: 180, type: "call", badge: "핵심 구호(콜)", jp: "HEY! HEY! (아웃트로 콜)", ko: "헤이! 헤이! 헤이! 헤이!", meaning: "아웃트로 밴드 연주 — 곡 끝날 때까지 연속 구호 피날레" },
+
+      // 곡 2: Henceforth
+      { song: "곡 2: Henceforth (03:00~)", start: 180, end: 185, type: "cue", badge: "곡 전환", jp: "Henceforth", ko: "Henceforth 시작", meaning: "두 번째 곡 진입" },
+      { song: "곡 2: Henceforth (03:00~)", start: 185, end: 196, type: "highlight", badge: "인트로 연출", jp: "2025.2.11 → 2020.6.10", ko: "연도 역순 카운트다운 (환호!)", meaning: "화면 전환에 맞춰 환호로 분위기 예열" },
+      { song: "곡 2: Henceforth (03:00~)", start: 196, end: 206, type: "call", badge: "핵심 구호(콜)", jp: "HEY! HEY! (인트로 콜)", ko: "헤이! 헤이! 헤이! 헤이!", meaning: "인트로 밴드 연주 — 노래 전 약 9초간 팔 찌르기" },
+      { song: "곡 2: Henceforth (03:00~)", start: 220, end: 254, type: "highlight", badge: "호응 구간", jp: "하늘 문 앞 멘트", ko: "크게 함성으로 화답!", meaning: "손을 들고 호응을 유도하면 크게 함성!" },
+      { song: "곡 2: Henceforth (03:00~)", start: 254, end: 257, type: "chorus", badge: "1절 후렴", jp: "ああ! 夏を今もう一度", ko: "아-! 나츠오 이마 모- 이치도", meaning: "아아! 여름을 지금 다시 한 번" },
+      { song: "곡 2: Henceforth (03:00~)", start: 257, end: 261, type: "chorus", badge: "1절 후렴", jp: "君がいなくても笑って迎えるから", ko: "키미가 이나쿠테모 / 와랏테 무카에루카라", meaning: "네가 없어도 웃으며 맞이할 테니까" },
+      { song: "곡 2: Henceforth (03:00~)", start: 261, end: 266, type: "chorus", badge: "1절 후렴", jp: "だから今絶対に君も歩みを止めないで", ko: "다카라 이마 젯타이니 / 키미모 아유미오 토메나이데", meaning: "그러니 지금 절대로 너도 걸음을 멈추지 말아줘" },
+      { song: "곡 2: Henceforth (03:00~)", start: 266, end: 269, type: "chorus", badge: "1절 후렴", jp: "ああ! それだけの心臓が", ko: "아-! 소레다케노 신조-가", meaning: "아아! 그것뿐인 심장이" },
+      { song: "곡 2: Henceforth (03:00~)", start: 269, end: 273, type: "chorus", badge: "1절 후렴", jp: "絶え間なくアオク光を願うから", ko: "타에마나쿠 아오쿠 / 히카리오 네가우카라", meaning: "끊임없이 푸르게 빛을 바라고 있으니까" },
+      { song: "곡 2: Henceforth (03:00~)", start: 273, end: 275, type: "chorus", badge: "1절 후렴", jp: "仕方なくもう一度", ko: "시카타나쿠 모- 이치도", meaning: "어쩔 수 없어 다시 한 번" },
+      { song: "곡 2: Henceforth (03:00~)", start: 275, end: 278, type: "chorus", badge: "1절 후렴", jp: "変わらぬ今日を往くんだよ", ko: "카와라누 쿄-오 유쿤다요", meaning: "변함없는 오늘을 나아가는 거야" },
+      { song: "곡 2: Henceforth (03:00~)", start: 278, end: 286, type: "chorus", badge: "1절 후렴", jp: "何度でも", ko: "난도데모", meaning: "몇 번이고" },
+      { song: "곡 2: Henceforth (03:00~)", start: 286, end: 300, type: "call", badge: "핵심 구호(콜)", jp: "HEY! HEY! (기타 솔로 전)", ko: "헤이! 헤이! 헤이! 헤이!", meaning: "1절 후렴 직후 간주 — 짧고 강하게 구호" },
+      { song: "곡 2: Henceforth (03:00~)", start: 330, end: 338, type: "cue", badge: "진입 신호", jp: "「君はその夢をもう一度」", ko: "키미와 소노 유메오 모- 이치도", meaning: "「너는 그 꿈을 다시 한 번」" },
+      { song: "곡 2: Henceforth (03:00~)", start: 338, end: 346, type: "cue", badge: "빌드업", jp: "長く長い闇を抜ける", ko: "나가쿠 나가이 야미오 누케루", meaning: "길고 긴 어둠을 빠져나가" },
+      { song: "곡 2: Henceforth (03:00~)", start: 346, end: 351, type: "call", badge: "핵심 구호(콜)", jp: "HEY! HEY! (브레이크 빌드업)", ko: "헤이! 헤이! 헤이! 헤이!", meaning: "헤비가 양팔을 벌림 — 텐션 끝까지 끌어올리기!" },
+      { song: "곡 2: Henceforth (03:00~)", start: 351, end: 363, type: "shout", badge: "핵심 샤우팅", jp: "抜ける!", ko: "누케루!", meaning: "빠져나가! (초승달 연출과 함께 샤우팅·함성!)" },
+      { song: "곡 2: Henceforth (03:00~)", start: 363, end: 366, type: "chant", badge: "최절정 떼창", jp: "ああ! 夏を今もう一度", ko: "아-! 나츠오 이마 모- 이치도", meaning: "아아! 여름을 지금 다시 한 번" },
+      { song: "곡 2: Henceforth (03:00~)", start: 366, end: 370, type: "chant", badge: "최절정 떼창", jp: "君がいなくても笑って迎えるから", ko: "키미가 이나쿠테모 / 와랏테 무카에루카라", meaning: "네가 없어도 웃으며 맞이할 테니까" },
+      { song: "곡 2: Henceforth (03:00~)", start: 370, end: 375, type: "chant", badge: "최절정 떼창", jp: "だから今絶対に君も歩みを止めないで", ko: "다카라 이마 젯타이니 / 키미모 아유미오 토메나이데", meaning: "그러니 지금 절대로 너도 걸음을 멈추지 말아줘" },
+      { song: "곡 2: Henceforth (03:00~)", start: 375, end: 378, type: "chant", badge: "최절정 떼창", jp: "ああ! それだけの心臓が", ko: "아-! 소레다케노 신조-가", meaning: "아아! 그것뿐인 심장이" },
+      { song: "곡 2: Henceforth (03:00~)", start: 378, end: 382, type: "chant", badge: "최절정 떼창", jp: "絶え間なくアオク光を願うから", ko: "타에마나쿠 아오쿠 / 히카리오 네가우카라", meaning: "끊임없이 푸르게 빛을 바라고 있으니까" },
+      { song: "곡 2: Henceforth (03:00~)", start: 382, end: 385, type: "change", badge: "가사 변경!", jp: "諦めずもう一度", ko: "아키라메즈 모- 이치도", meaning: "포기하지 말고 다시 한 번 (1절 仕方なく → 諦めず 주의!)" },
+      { song: "곡 2: Henceforth (03:00~)", start: 385, end: 388, type: "chant", badge: "최절정 떼창", jp: "変わらぬ今日を往くんだよ 何度でも", ko: "카와라누 쿄-오 유쿤다요 / 난도데모", meaning: "변함없는 오늘을 나아가는 거야 / 몇 번이고" },
+      { song: "곡 2: Henceforth (03:00~)", start: 388, end: 412, type: "chant", badge: "최대 반복 떼창", jp: "ああ! 夏を今もう一度 (반복)", ko: "아-! 나츠오 이마 모- 이치도", meaning: "약 12초간 가장 크게 반복 클라이맥스 떼창!" },
+      { song: "곡 2: Henceforth (03:00~)", start: 412, end: 446, type: "call", badge: "마지막 구호(콜)", jp: "HEY! HEY! (아웃트로 콜)", ko: "헤이! 헤이! 헤이! 헤이!", meaning: "인사 멘트 직후 끝까지 팔을 뻗으며 피날레 구호!" }
+    ];
+
+    /*****************************************************************
+     * 2. 앱 상태 및 환경 진단
+     *****************************************************************/
+    const state = {
+      videoId: DEFAULT_VIDEO_ID,
+      title: DEFAULT_TITLE,
+      duration: DEFAULT_DURATION,
+      cues: structuredClone(DEFAULT_CUES),
+      useNoCookie: true, // 기본 ON (추천)
+      playerMode: "api", // 'api' | 'iframe' | 'timer'
+      offset: 0,
+      isPlaying: false,
+      currentTime: 0,
+      playbackRate: 1,
+      lastFrameTs: null,
+      ytReady: false,
+      ytPlayer: null,
+      ytApiLoaded: false,
+      filterKeyOnly: false,
+      searchQuery: "",
+      autoScroll: true,
+      editMode: false,
+      display: { showJp: true, showKo: true, showMeaning: true, largeFont: false },
+      lastActiveIndex: -2
+    };
+
+    function getEmbedHost() {
+      return state.useNoCookie ? "https://www.youtube-nocookie.com" : "https://www.youtube.com";
+    }
+
+    function isValidHttpOrigin() {
+      const p = window.location.protocol;
+      const o = window.location.origin;
+      return (p === "http:" || p === "https:") && o && o !== "null";
+    }
+
+    function updateEnvDiagnostic() {
+      const badge = document.getElementById("envDiagBadge");
+      const banner = document.getElementById("envWarningBanner");
+      const p = window.location.protocol;
+      const o = window.location.origin;
+      const hostShort = state.useNoCookie ? "nocookie" : "일반";
+
+      if (isValidHttpOrigin()) {
+        badge.className = "inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold text-emerald-300 sm:text-[11px]";
+        badge.textContent = `http(s):// 정상 출처 · ${hostShort}`;
+        banner.classList.add("hidden");
+      } else if (p === "file:") {
+        badge.className = "inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-amber-500/15 px-2.5 py-1 text-[10px] font-semibold text-amber-200 sm:text-[11px]";
+        badge.textContent = `file:// 로컬 파일 (오류 153 가능) · ${hostShort}`;
+        banner.classList.remove("hidden");
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-amber-500/15 px-2.5 py-1 text-[10px] font-semibold text-amber-200 sm:text-[11px]";
+        badge.textContent = `샌드박스 미리보기 (origin null) · ${hostShort}`;
+        banner.classList.remove("hidden");
+      }
+      document.getElementById("errOriginInfo").textContent = `${p}// (${o})`;
+      document.getElementById("errHostInfo").textContent = getEmbedHost();
+    }
+
+    /*****************************************************************
+     * 3. 유틸 함수
+     *****************************************************************/
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function extractYoutubeId(input) {
+      const raw = (input || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+      const m = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function isKeyCue(c) {
+      return ["chant", "call", "shout", "change"].includes(c.type);
+    }
+
+    function getBadgeStyle(type) {
+      if (type === "chant") return "border-rose-400/50 bg-rose-500/20 text-rose-200";
+      if (type === "call") return "border-amber-400/60 bg-amber-500/20 text-amber-200";
+      if (type === "shout" || type === "change") return "border-purple-400/60 bg-purple-500/20 text-purple-200";
+      if (type === "chorus" || type === "highlight") return "border-sky-400/50 bg-sky-500/15 text-sky-200";
+      return "border-emerald-400/40 bg-emerald-500/15 text-emerald-200";
+    }
+
+    function getWipeClass(type) {
+      if (type === "chant") return "karaoke-wipe-chant";
+      if (type === "call") return "karaoke-wipe-call";
+      if (type === "shout" || type === "change") return "karaoke-wipe-shout";
+      if (type === "chorus" || type === "highlight") return "karaoke-wipe-chorus";
+      return "karaoke-wipe-default";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 2500);
+    }
+
+    /*****************************************************************
+     * 4. localStorage 저장/불러오기
+     *****************************************************************/
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          videoId: state.videoId,
+          title: state.title,
+          useNoCookie: state.useNoCookie,
+          offset: state.offset,
+          cues: state.cues
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.videoId) state.videoId = d.videoId;
+        if (d.title) state.title = d.title;
+        if (typeof d.useNoCookie === "boolean") state.useNoCookie = d.useNoCookie;
+        if (typeof d.offset === "number") state.offset = d.offset;
+        if (Array.isArray(d.cues) && d.cues.length) state.cues = d.cues;
+      } catch (_) {}
+    }
+
+    /*****************************************************************
+     * 5. iframe 속성 강제 적용 (MutationObserver 포함)
+     *****************************************************************/
+    function enforceIframeAttrs(iframe) {
+      if (!iframe) return;
+      iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+      iframe.setAttribute("allowfullscreen", "");
+    }
+
+    const iframeObserver = new MutationObserver(() => {
+      document.querySelectorAll("#videoContainer iframe").forEach(enforceIframeAttrs);
+    });
+
+    /*****************************************************************
+     * 6. 3모드 플레이어 구현 (API / 직접 iframe / 자체 타이머)
+     *****************************************************************/
+    function hideErrorCard() {
+      document.getElementById("errorCardOverlay").classList.add("hidden");
+      document.getElementById("errorCardOverlay").classList.remove("flex");
+    }
+
+    function showErrorCard(code) {
+      const descMap = {
+        153: "Video player configuration error — 출처(Referer) 또는 임베드 설정이 차단되었습니다.",
+        101: "영상 소유자가 외부 사이트에서의 임베드 재생을 허용하지 않았습니다.",
+        150: "영상 소유자가 외부 사이트에서의 임베드 재생을 허용하지 않았습니다.",
+        100: "요청한 영상을 찾을 수 없거나 비공개 상태입니다.",
+        2: "잘못된 영상 ID 또는 매개변수가 전달되었습니다.",
+        5: "HTML5 플레이어에서 오류가 발생했습니다."
+      };
+      document.getElementById("errCodeText").textContent = String(code);
+      document.getElementById("errDescText").textContent = descMap[code] || "알 수 없는 YouTube 임베드 오류가 발생했습니다.";
+      document.getElementById("errHostInfo").textContent = getEmbedHost();
+      document.getElementById("errOriginInfo").textContent = `${window.location.protocol}// (${window.location.origin})`;
+      document.getElementById("errOpenYtBtn").href = `https://youtu.be/${state.videoId}`;
+      const overlay = document.getElementById("errorCardOverlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function setPlayerMode(mode) {
+      state.playerMode = mode;
+      state.isPlaying = false;
+      state.lastFrameTs = null;
+      hideErrorCard();
+
+      // 탭 UI 업데이트
+      document.querySelectorAll(".mode-tab").forEach((btn) => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? "mode-tab flex items-center justify-center gap-1.5 border-b-2 border-sky-400 bg-sky-500/10 px-2 py-2.5 text-sky-300 transition"
+          : "mode-tab flex items-center justify-center gap-1.5 border-b-2 border-transparent px-2 py-2.5 text-slate-400 transition hover:text-slate-200";
+      });
+
+      const ytHost = document.getElementById("ytPlayerHost");
+      const iframeHost = document.getElementById("directIframeHost");
+      const timerOverlay = document.getElementById("timerOverlay");
+      const manualSyncBtn = document.getElementById("manualSyncNowBtn");
+
+      ytHost.classList.add("hidden");
+      iframeHost.classList.add("hidden");
+      timerOverlay.classList.add("hidden");
+      timerOverlay.classList.remove("flex");
+      manualSyncBtn.classList.add("hidden");
+
+      if (mode === "api") {
+        ytHost.classList.remove("hidden");
+        initApiPlayer();
+      } else if (mode === "iframe") {
+        iframeHost.classList.remove("hidden");
+        manualSyncBtn.classList.remove("hidden");
+        if (state.ytReady && state.ytPlayer?.pauseVideo) {
+          try { state.ytPlayer.pauseVideo(); } catch (_) {}
+        }
+        renderDirectIframe();
+      } else {
+        timerOverlay.classList.remove("hidden");
+        timerOverlay.classList.add("flex");
+        if (state.ytReady && state.ytPlayer?.pauseVideo) {
+          try { state.ytPlayer.pauseVideo(); } catch (_) {}
+        }
+      }
+      updatePlayButtons();
+    }
+
+    function loadYtApiScript(cb) {
+      if (window.YT && window.YT.Player) {
+        cb();
+        return;
+      }
+      window.onYouTubeIframeAPIReady = () => {
+        state.ytApiLoaded = true;
+        cb();
+      };
+      if (!document.getElementById("yt-iframe-api-script")) {
+        const s = document.createElement("script");
+        s.id = "yt-iframe-api-script";
+        s.src = "https://www.youtube.com/iframe_api";
+        s.onerror = () => showErrorCard(153);
+        document.head.appendChild(s);
+      }
+    }
+
+    function initApiPlayer() {
+      hideErrorCard();
+      loadYtApiScript(() => {
+        const host = getEmbedHost();
+        if (state.ytPlayer && typeof state.ytPlayer.destroy === "function") {
+          try { state.ytPlayer.destroy(); } catch (_) {}
+        }
+        const hostEl = document.getElementById("ytPlayerHost");
+        hostEl.innerHTML = `<div id="ytPlayer"></div>`;
+
+        const playerVars = {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          enablejsapi: 1
+        };
+        // file:// 또는 샌드박스 opaque origin일 때는 origin 생략
+        if (isValidHttpOrigin()) {
+          playerVars.origin = window.location.origin;
+        }
+
+        try {
+          state.ytPlayer = new YT.Player("ytPlayer", {
+            host,
+            videoId: state.videoId,
+            playerVars,
+            events: {
+              onReady: (e) => {
+                state.ytReady = true;
+                enforceIframeAttrs(e.target.getIframe?.() || hostEl.querySelector("iframe"));
+                const dur = e.target.getDuration?.();
+                if (dur > 10) {
+                  state.duration = Math.round(dur);
+                  document.getElementById("seekSlider").max = state.duration;
+                  document.getElementById("totalTimeLabel").textContent = formatTime(state.duration);
+                  document.getElementById("timerBigTotal").textContent = formatTime(state.duration);
+                }
+              },
+              onStateChange: (e) => {
+                if (state.playerMode !== "api") return;
+                if (e.data === YT.PlayerState.PLAYING) state.isPlaying = true;
+                else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) state.isPlaying = false;
+                updatePlayButtons();
+              },
+              onError: (e) => {
+                showErrorCard(e.data);
+              }
+            }
+          });
+          setTimeout(() => enforceIframeAttrs(hostEl.querySelector("iframe")), 100);
+        } catch (_) {
+          showErrorCard(153);
+        }
+      });
+    }
+
+    function renderDirectIframe() {
+      const host = getEmbedHost();
+      const params = new URLSearchParams({
+        rel: "0",
+        playsinline: "1",
+        enablejsapi: "1",
+        modestbranding: "1"
+      });
+      if (isValidHttpOrigin()) params.set("origin", window.location.origin);
+      const src = `${host}/embed/${state.videoId}?${params.toString()}`;
+
+      const hostEl = document.getElementById("directIframeHost");
+      hostEl.innerHTML = "";
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.title = state.title;
+      enforceIframeAttrs(iframe);
+      iframe.addEventListener("load", () => {
+        try {
+          iframe.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+        } catch (_) {}
+      });
+      hostEl.appendChild(iframe);
+    }
+
+    // 직접 iframe 모드에서 YouTube postMessage 수신 시 자동 시간 동기화
+    window.addEventListener("message", (event) => {
+      if (state.playerMode !== "iframe") return;
+      if (typeof event.origin !== "string" || !event.origin.includes("youtube")) return;
+      try {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (data?.event === "infoDelivery" && typeof data.info?.currentTime === "number") {
+          state.currentTime = data.info.currentTime;
+        }
+      } catch (_) {}
+    });
+
+    function togglePlay() {
+      if (state.playerMode === "api" && state.ytReady && state.ytPlayer) {
+        if (state.isPlaying) state.ytPlayer.pauseVideo();
+        else state.ytPlayer.playVideo();
+      } else {
+        state.isPlaying = !state.isPlaying;
+        state.lastFrameTs = null;
+        updatePlayButtons();
+      }
+    }
+
+    function seekTo(sec) {
+      const target = Math.max(0, Math.min(state.duration, sec));
+      state.currentTime = target;
+      if (state.playerMode === "api" && state.ytReady && state.ytPlayer?.seekTo) {
+        try { state.ytPlayer.seekTo(target, true); } catch (_) {}
+      }
+      document.getElementById("seekSlider").value = target;
+      document.getElementById("currentTimeLabel").textContent = formatTime(target);
+      document.getElementById("timerBigClock").textContent = formatTime(target);
+      renderKaraoke(target);
+    }
+
+    function updatePlayButtons() {
+      const label = state.isPlaying ? "❚❚ 일시정지" : "▶ 재생";
+      document.getElementById("playPauseBtn").textContent = label;
+      document.getElementById("overlayPlayBtn").textContent = label;
+    }
+
+    /*****************************************************************
+     * 7. 렌더링 (칩, 타임라인, 카라오케 전광판)
+     *****************************************************************/
+    function renderQuickChips() {
+      const container = document.getElementById("quickChipsContainer");
+      container.innerHTML = "";
+      DEFAULT_CHIPS.forEach((chip) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold transition hover:brightness-125 ${getBadgeStyle(chip.type)}`;
+        btn.textContent = chip.label;
+        btn.addEventListener("click", () => seekTo(chip.time));
+        container.appendChild(btn);
+      });
+    }
+
+    function renderTimeline() {
+      const list = document.getElementById("timelineList");
+      list.innerHTML = "";
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const visible = state.cues
+        .map((cue, idx) => ({ cue, idx }))
+        .filter(({ cue }) => {
+          if (state.filterKeyOnly && !isKeyCue(cue)) return false;
+          if (!q) return true;
+          return `${cue.badge} ${cue.ko} ${cue.jp} ${cue.meaning}`.toLowerCase().includes(q);
+        });
+
+      document.getElementById("timelineCountBadge").textContent = `${visible.length}개`;
+
+      let lastSong = null;
+      visible.forEach(({ cue, idx }) => {
+        if (cue.song && cue.song !== lastSong) {
+          lastSong = cue.song;
+          const h = document.createElement("div");
+          h.className = "sticky top-0 z-10 mt-2 rounded-lg bg-slate-950/92 px-3 py-1.5 text-xs font-bold text-sky-300 backdrop-blur";
+          h.textContent = cue.song;
+          list.appendChild(h);
+        }
+
+        const row = document.createElement("div");
+        row.dataset.cueIndex = idx;
+        row.className = "cue-row flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-800/80 bg-slate-900/50 p-2.5 transition hover:border-slate-600 hover:bg-slate-800/70";
+        row.innerHTML = `
+          <div class="w-12 shrink-0 pt-0.5 font-mono text-xs font-bold text-slate-400">${formatTime(cue.start)}</div>
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="rounded-full border px-2 py-0.5 text-[10px] font-bold ${getBadgeStyle(cue.type)}">${cue.badge}</span>
+            </div>
+            <div class="text-sm font-bold text-slate-100">${cue.ko}</div>
+            ${cue.jp ? `<div class="text-xs text-slate-400">${cue.jp}</div>` : ""}
+            ${cue.meaning ? `<div class="text-[11px] text-slate-500">${cue.meaning}</div>` : ""}
+          </div>
+          ${state.editMode ? `<button data-stamp-idx="${idx}" type="button" class="stamp-btn shrink-0 rounded-lg border border-amber-400/50 bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/30">현재 초 기록</button>` : ""}
+        `;
+
+        row.addEventListener("click", (e) => {
+          if (e.target.closest(".stamp-btn")) return;
+          seekTo(cue.start);
+        });
+
+        const stampBtn = row.querySelector(".stamp-btn");
+        if (stampBtn) {
+          stampBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const ns = Math.round(state.currentTime * 10) / 10;
+            const dur = Math.max(2, state.cues[idx].end - state.cues[idx].start);
+            state.cues[idx].start = ns;
+            if (ns >= state.cues[idx].end) state.cues[idx].end = Math.min(state.duration, ns + dur);
+            saveState();
+            renderTimeline();
+            showToast(`${formatTime(ns)} 으로 싱크 기록됨`);
+          });
+        }
+
+        list.appendChild(row);
+      });
+    }
+
+    function renderKaraoke(rawTime) {
+      const t = rawTime + state.offset;
+      const cues = state.cues;
+      let activeIdx = -1;
+      let nextIdx = -1;
+      for (let i = 0; i < cues.length; i++) {
+        if (t >= cues[i].start && t < cues[i].end) {
+          activeIdx = i;
+          nextIdx = i + 1 < cues.length ? i + 1 : -1;
+          break;
+        }
+        if (t < cues[i].start) { nextIdx = i; break; }
+      }
+
+      const stageBadge = document.getElementById("stageBadge");
+      const countdownPill = document.getElementById("countdownPill");
+      const heyPulseBadge = document.getElementById("heyPulseBadge");
+      const prevLineEl = document.getElementById("prevLineEl");
+      const activeKoWrap = document.getElementById("activeKoWrap");
+      const activeKoBase = document.getElementById("activeKoBase");
+      const activeKoFill = document.getElementById("activeKoFill");
+      const activeJpEl = document.getElementById("activeJpEl");
+      const activeMeaningEl = document.getElementById("activeMeaningEl");
+      const nextLineEl = document.getElementById("nextLineEl");
+      const stageProgressBar = document.getElementById("stageProgressBar");
+
+      activeKoWrap.className = state.display.largeFont
+        ? "karaoke-text-wrap text-2xl font-black tracking-tight sm:text-4xl"
+        : "karaoke-text-wrap text-xl font-black tracking-tight sm:text-3xl";
+
+      const nextCue = nextIdx >= 0 ? cues[nextIdx] : null;
+      if (nextCue && isKeyCue(nextCue) && nextCue.start - t > 0 && nextCue.start - t <= 3.5) {
+        countdownPill.textContent = `${Math.ceil(nextCue.start - t)}... ${nextCue.badge} 준비!`;
+        countdownPill.classList.remove("hidden");
+        countdownPill.classList.add("inline-flex");
+      } else {
+        countdownPill.classList.add("hidden");
+        countdownPill.classList.remove("inline-flex");
+      }
+
+      if (activeIdx >= 0) {
+        const c = cues[activeIdx];
+        const prev = activeIdx > 0 ? cues[activeIdx - 1] : null;
+        const pct = Math.max(0, Math.min(100, ((t - c.start) / Math.max(0.1, c.end - c.start)) * 100));
+
+        stageBadge.className = `inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${getBadgeStyle(c.type)}`;
+        stageBadge.textContent = c.badge;
+
+        if (c.type === "call") {
+          heyPulseBadge.classList.remove("hidden");
+          heyPulseBadge.classList.add("inline-flex");
+        } else {
+          heyPulseBadge.classList.add("hidden");
+          heyPulseBadge.classList.remove("inline-flex");
+        }
+
+        prevLineEl.textContent = prev ? prev.ko : "";
+        const txt = state.display.showKo ? c.ko : "";
+        activeKoBase.textContent = txt;
+        activeKoFill.textContent = txt;
+        activeKoFill.className = `karaoke-text-fill ${getWipeClass(c.type)}`;
+        activeKoWrap.style.setProperty("--wipe", `${pct.toFixed(1)}%`);
+
+        activeJpEl.textContent = state.display.showJp ? (c.jp || "") : "";
+        activeMeaningEl.textContent = state.display.showMeaning ? (c.meaning || "") : "";
+        nextLineEl.textContent = nextCue ? `다음: ${nextCue.ko}` : "마지막 구간입니다";
+        stageProgressBar.style.width = `${pct.toFixed(1)}%`;
+      } else {
+        heyPulseBadge.classList.add("hidden");
+        heyPulseBadge.classList.remove("inline-flex");
+        stageBadge.className = "inline-flex items-center rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300";
+        stageBadge.textContent = "간주 / 대기";
+        const msg = nextCue ? `다음 구간까지 ${Math.max(0, Math.ceil(nextCue.start - t))}초 (${nextCue.badge})` : "연습 종료!";
+        prevLineEl.textContent = "";
+        activeKoBase.textContent = msg;
+        activeKoFill.textContent = msg;
+        activeKoWrap.style.setProperty("--wipe", "100%");
+        activeJpEl.textContent = "";
+        activeMeaningEl.textContent = "";
+        nextLineEl.textContent = nextCue ? `준비: ${nextCue.ko}` : "";
+        stageProgressBar.style.width = "0%";
+      }
+
+      if (activeIdx !== state.lastActiveIndex) {
+        state.lastActiveIndex = activeIdx;
+        document.querySelectorAll(".cue-row").forEach((row) => {
+          const act = Number(row.dataset.cueIndex) === activeIdx;
+          if (act) {
+            row.classList.add("border-sky-400/70", "bg-sky-500/15");
+            row.classList.remove("border-slate-800/80", "bg-slate-900/50");
+            if (state.autoScroll && state.isPlaying) {
+              row.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          } else {
+            row.classList.remove("border-sky-400/70", "bg-sky-500/15");
+            row.classList.add("border-slate-800/80", "bg-slate-900/50");
+          }
+        });
+      }
+    }
+
+    function tick(ts) {
+      if (state.playerMode === "api" && state.ytReady && state.ytPlayer?.getCurrentTime) {
+        try {
+          const cur = state.ytPlayer.getCurrentTime();
+          if (typeof cur === "number" && !isNaN(cur)) state.currentTime = cur;
+        } catch (_) {}
+      } else if (state.isPlaying) {
+        if (state.lastFrameTs !== null) {
+          state.currentTime += ((ts - state.lastFrameTs) / 1000) * state.playbackRate;
+          if (state.currentTime >= state.duration) {
+            state.currentTime = state.duration;
+            state.isPlaying = false;
+            updatePlayButtons();
+          }
+        }
+        state.lastFrameTs = ts;
+      } else {
+        state.lastFrameTs = null;
+      }
+
+      const slider = document.getElementById("seekSlider");
+      if (document.activeElement !== slider) slider.value = state.currentTime;
+      const ft = formatTime(state.currentTime);
+      document.getElementById("currentTimeLabel").textContent = ft;
+      document.getElementById("timerBigClock").textContent = ft;
+      renderKaraoke(state.currentTime);
+      requestAnimationFrame(tick);
+    }
+
+    /*****************************************************************
+     * 8. 이벤트 바인딩 및 초기화
+     *****************************************************************/
+    function bindEvents() {
+      document.querySelectorAll(".mode-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setPlayerMode(btn.dataset.mode));
+      });
+
+      const ncToggle = document.getElementById("nocookieToggle");
+      ncToggle.checked = state.useNoCookie;
+      document.getElementById("nocookieStatusLabel").textContent = state.useNoCookie ? "(추천 ON)" : "(OFF)";
+      ncToggle.addEventListener("change", () => {
+        state.useNoCookie = ncToggle.checked;
+        document.getElementById("nocookieStatusLabel").textContent = state.useNoCookie ? "(추천 ON)" : "(OFF)";
+        saveState();
+        updateEnvDiagnostic();
+        if (state.playerMode === "api") initApiPlayer();
+        else if (state.playerMode === "iframe") renderDirectIframe();
+        showToast(state.useNoCookie ? "youtube-nocookie.com 적용" : "일반 www.youtube.com 적용");
+      });
+
+      document.getElementById("reloadPlayerBtn").addEventListener("click", () => {
+        if (state.playerMode === "api") initApiPlayer();
+        else if (state.playerMode === "iframe") renderDirectIframe();
+        showToast("플레이어를 재로드했습니다.");
+      });
+
+      document.getElementById("manualSyncNowBtn").addEventListener("click", togglePlay);
+
+      // 오류 카드 원클릭 복구 버튼 4종
+      document.getElementById("errToggleHostBtn").addEventListener("click", () => {
+        state.useNoCookie = !state.useNoCookie;
+        ncToggle.checked = state.useNoCookie;
+        document.getElementById("nocookieStatusLabel").textContent = state.useNoCookie ? "(추천 ON)" : "(OFF)";
+        saveState();
+        updateEnvDiagnostic();
+        hideErrorCard();
+        initApiPlayer();
+      });
+      document.getElementById("errTryIframeBtn").addEventListener("click", () => setPlayerMode("iframe"));
+      document.getElementById("errUseTimerBtn").addEventListener("click", () => setPlayerMode("timer"));
+
+      // 재생 컨트롤
+      document.getElementById("playPauseBtn").addEventListener("click", togglePlay);
+      document.getElementById("overlayPlayBtn").addEventListener("click", togglePlay);
+      document.getElementById("back5Btn").addEventListener("click", () => seekTo(state.currentTime - 5));
+      document.getElementById("fwd5Btn").addEventListener("click", () => seekTo(state.currentTime + 5));
+      document.getElementById("resetBtn").addEventListener("click", () => seekTo(0));
+      document.getElementById("overlayResetBtn").addEventListener("click", () => seekTo(0));
+      document.getElementById("seekSlider").addEventListener("input", (e) => seekTo(Number(e.target.value)));
+
+      document.querySelectorAll(".speed-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.playbackRate = Number(b.dataset.speed);
+          if (state.ytReady && state.ytPlayer?.setPlaybackRate) {
+            try { state.ytPlayer.setPlaybackRate(state.playbackRate); } catch (_) {}
+          }
+          document.querySelectorAll(".speed-btn").forEach((x) => {
+            const act = Number(x.dataset.speed) === state.playbackRate;
+            x.className = act
+              ? "speed-btn rounded-md border border-sky-400/70 bg-sky-500/20 px-2 py-1 text-[11px] font-bold text-sky-300"
+              : "speed-btn rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-300";
+          });
+        });
+      });
+
+      const offsetSlider = document.getElementById("offsetSlider");
+      offsetSlider.value = state.offset;
+      document.getElementById("offsetValueLabel").textContent = `${state.offset >= 0 ? "+" : ""}${state.offset.toFixed(1)}초`;
+      offsetSlider.addEventListener("input", (e) => {
+        state.offset = Number(e.target.value);
+        document.getElementById("offsetValueLabel").textContent = `${state.offset >= 0 ? "+" : ""}${state.offset.toFixed(1)}초`;
+        saveState();
+      });
+      document.getElementById("resetOffsetBtn").addEventListener("click", () => {
+        state.offset = 0;
+        offsetSlider.value = 0;
+        document.getElementById("offsetValueLabel").textContent = "+0.0초";
+        saveState();
+      });
+
+      // 보기 토글
+      document.querySelectorAll(".display-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.toggle;
+          state.display[k] = !state.display[k];
+          btn.className = state.display[k]
+            ? "display-toggle rounded-md border border-sky-400/60 bg-sky-500/15 px-2 py-1 text-[11px] font-medium text-sky-200"
+            : "display-toggle rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-400";
+        });
+      });
+
+      // 타임라인 필터 / 검색 / 편집
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderTimeline();
+      });
+      document.getElementById("filterKeyBtn").addEventListener("click", (e) => {
+        state.filterKeyOnly = !state.filterKeyOnly;
+        e.currentTarget.className = state.filterKeyOnly
+          ? "rounded-lg border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition"
+          : "rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition";
+        renderTimeline();
+      });
+      document.getElementById("autoScrollBtn").addEventListener("click", (e) => {
+        state.autoScroll = !state.autoScroll;
+        e.currentTarget.textContent = state.autoScroll ? "자동 스크롤 ON" : "자동 스크롤 OFF";
+        e.currentTarget.className = state.autoScroll
+          ? "rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 transition"
+          : "rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-400 transition";
+      });
+      document.getElementById("editModeBtn").addEventListener("click", (e) => {
+        state.editMode = !state.editMode;
+        e.currentTarget.className = state.editMode
+          ? "rounded-lg border border-amber-400/70 bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition"
+          : "rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition";
+        renderTimeline();
+      });
+
+      // 모달 및 백업
+      const modal = document.getElementById("customModal");
+      const openM = () => { modal.classList.remove("hidden"); modal.classList.add("flex"); };
+      const closeM = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
+      document.getElementById("openCustomModalBtn").addEventListener("click", openM);
+      document.getElementById("closeCustomModalBtn").addEventListener("click", closeM);
+      document.getElementById("cancelCustomBtn").addEventListener("click", closeM);
+
+      document.getElementById("applyCustomVideoBtn").addEventListener("click", () => {
+        const vid = extractYoutubeId(document.getElementById("customVideoInput").value);
+        if (!vid) { showToast("올바른 YouTube URL 또는 11자리 ID를 입력해 주세요."); return; }
+        state.videoId = vid;
+        const t = document.getElementById("customTitleInput").value.trim();
+        if (t) state.title = t;
+        document.getElementById("headerTitle").textContent = state.title;
+        document.getElementById("headerYtLink").href = `https://youtu.be/${vid}`;
+        saveState();
+        closeM();
+        if (state.playerMode === "api") initApiPlayer();
+        else if (state.playerMode === "iframe") renderDirectIframe();
+        showToast("영상이 변경되었습니다.");
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ videoId: state.videoId, title: state.title, offset: state.offset, cues: state.cues }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `hebi_karaoke_${state.videoId}.json`;
+        a.click();
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const d = JSON.parse(String(r.result));
+            if (d.videoId && Array.isArray(d.cues)) {
+              state.videoId = d.videoId;
+              state.title = d.title || DEFAULT_TITLE;
+              state.offset = Number(d.offset) || 0;
+              state.cues = d.cues;
+              saveState();
+              renderTimeline();
+              showToast("JSON 데이터를 불러왔습니다.");
+              closeM();
+            }
+          } catch (_) { showToast("올바른 JSON 파일이 아닙니다."); }
+        };
+        r.readAsText(f);
+      });
+
+      document.getElementById("resetAllDataBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state.videoId = DEFAULT_VIDEO_ID;
+        state.title = DEFAULT_TITLE;
+        state.useNoCookie = true;
+        state.offset = 0;
+        state.cues = structuredClone(DEFAULT_CUES);
+        ncToggle.checked = true;
+        offsetSlider.value = 0;
+        document.getElementById("offsetValueLabel").textContent = "+0.0초";
+        document.getElementById("headerTitle").textContent = state.title;
+        renderTimeline();
+        updateEnvDiagnostic();
+        closeM();
+        showToast("기본 곡 및 싱크로 복원되었습니다.");
+      });
+
+      // 키보드 단축키
+      window.addEventListener("keydown", (e) => {
+        if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+        if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+        else if (e.code === "ArrowLeft") { e.preventDefault(); seekTo(state.currentTime - 5); }
+        else if (e.code === "ArrowRight") { e.preventDefault(); seekTo(state.currentTime + 5); }
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      document.getElementById("headerTitle").textContent = state.title;
+      document.getElementById("headerYtLink").href = `https://youtu.be/${state.videoId}`;
+      document.getElementById("seekSlider").max = state.duration;
+      document.getElementById("totalTimeLabel").textContent = formatTime(state.duration);
+      document.getElementById("timerBigTotal").textContent = formatTime(state.duration);
+
+      iframeObserver.observe(document.getElementById("videoContainer"), { childList: true, subtree: true });
+      updateEnvDiagnostic();
+      renderQuickChips();
+      renderTimeline();
+      bindEvents();
+      setPlayerMode("api");
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
+```
